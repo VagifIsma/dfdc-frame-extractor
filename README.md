@@ -1,0 +1,20 @@
+# DFDC frame extractor
+
+This preprocessing stage of a deepfake detection project converts labelled clips to PNG frames in parallel. The training data and classifier are outside this repository.
+
+```mermaid
+flowchart LR
+    MP4 --> Decoder[OpenCV] --> Samples --> Label{Metadata} --> REAL & FAKE
+```
+
+## Run with Python 3.12
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest -v
+python frameFilter.py clips frames --stride 10 --workers 4
+```
+
+Place MP4 files and `metadata.json` in `clips/`. A minimal entry is `{"a.mp4":{"label":"REAL"}}`. The first 3,000 videos in filename order are considered. Sampling starts at frame zero and stops after ten images per clip. A 24-frame test clip produces frames 0, 10 and 20.
+
+Each completed folder has a manifest. Rerunning skips intact samples and regenerates missing images. Run the synthetic tests in Docker with `docker build -t frames . && docker run --rm frames`.
