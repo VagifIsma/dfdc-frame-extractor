@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame sampler · Vagif Ismayilov</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#091424;color:#edf6ff;padding:5vw;font:16px/1.6 system-ui}small{font:12px monospace;letter-spacing:.16em;color:#73edce}h1{font-size:clamp(38px,5.6vw,72px);line-height:1.08;letter-spacing:-.055em;margin:22px 0 40px}main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);gap:5%;align-items:start}canvas,#view{width:100%;background:#11253a;display:block;border:1px solid #29405b;border-radius:16px}canvas{touch-action:none}section{min-width:0}p{color:#b8cbe1}input,button,select{border:1px solid #3a5874;background:#162c44;color:inherit;padding:11px 14px;font:inherit;border-radius:9px;max-width:100%;margin:5px 3px 5px 0}button{cursor:pointer}button:hover{color:#73edce}button:first-of-type{background:#73edce;color:#102032;border-color:#73edce;font-weight:650}input[type=range]{display:block;width:100%;accent-color:#73edce}output{display:block;padding:16px 0;font:15px/1.7 monospace;color:#ffe395;white-space:pre-line;overflow-wrap:anywhere}#view{padding:18px;overflow-wrap:anywhere}img,video{max-width:100%}label{display:block}#view img{width:48%;margin:1%;border-radius:6px}a{color:#73edce}@media(max-width:690px){main{display:block}section{margin-top:20px}h1{margin:14px 0 20px}}
+</style><small>VAGIF ISMAYILOV　 /　 OPENCV　 /　 VIDEO</small><h1>Frame sampler</h1>
+<main><div id="view"></div><section><p>Extract up to ten frames with the original OpenCV pipeline. Change stride to compare samples from a generated 48-frame clip.</p>
+<label>Stride <input type="range" min="1" max="24" id="stride" value="8"></label>
+<button id="go">Extract sample</button><p>Or preview a local clip in this browser. Your file stays on your device. Custom clips use browser seeking and approximate times.</p>
+<input type="file" accept="video/*" id="file"><video id="clip" controls playsinline hidden></video><output id="status" aria-live="polite"></output></section></main>
+<script>
+const $=id=>document.getElementById(id),statusText=text=>$("status").textContent=text;
+const board=$("board"),ctx=board?.getContext("2d");
+async function data(args){
+ const r=await fetch("/data?"+new URLSearchParams(args),{headers:{"X-Demo":"local"}});
+ if(!r.ok)throw Error("Could not load this example. Check the local server.");
+ return r.json();
+}
+window.addEventListener("unhandledrejection",e=>statusText(e.reason.message));
+
+let version=0;const v=$("clip");
+function add(src,alt){const im=new Image();im.alt=alt;im.title=alt;im.src=src;$("view").append(im)}
+async function run(){
+ const current=++version, stride=+$("stride").value;$("view").replaceChildren();statusText("Stride "+stride+" · sampling…");
+ if(v.hidden){
+ const frames=await data({stride});if(current!==version)return;
+ frames.forEach(f=>add("data:image/png;base64,"+f.png,f.name));statusText(frames.length+" PNGs · every "+stride+" frames")
+ }else if(v.readyState&&isFinite(v.duration)){
+ const c=document.createElement("canvas");c.width=320;c.height=Math.min(640,Math.round(v.videoHeight*320/v.videoWidth));
+ v.pause();const step=stride/24;
+ for(let i=0;i<10&&i*step<v.duration;i++){
+ await new Promise(resolve=>{v.onseeked=resolve;v.currentTime=i*step;setTimeout(resolve,1300)});
+ if(current!==version)return;c.getContext("2d").drawImage(v,0,0,c.width,c.height);add(c.toDataURL(),(i*step).toFixed(2)+" s")
+ }statusText($("view").childElementCount+" previews · "+step.toFixed(2)+" s interval")
+ }}
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;if(v.src)URL.revokeObjectURL(v.src);v.hidden=false;v.onloadeddata=run;v.onerror=()=>statusText("Unsupported file");v.src=URL.createObjectURL(f)};
+$("go").onclick=()=>{v.hidden=true;run()};$("stride").onchange=run;run()
+</script></html>

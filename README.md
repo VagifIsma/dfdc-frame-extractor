@@ -2,6 +2,10 @@
 
 This preprocessing stage of a deepfake detection project converts labelled clips to PNG frames in parallel. The training data and classifier are outside this repository.
 
+## Interactive demo
+
+After installing the requirements run `python demo.py` and open [the sampler](http://127.0.0.1:8785/). Adjust the stride to run the OpenCV extractor on a generated 48-frame video. An optional local clip is previewed entirely in the browser using approximate timestamps at a nominal 24 fps. The preview never uploads the clip or classifies its contents.
+
 ```mermaid
 flowchart LR
     MP4 --> Decoder[OpenCV] --> Samples --> Label{Metadata} --> REAL & FAKE
