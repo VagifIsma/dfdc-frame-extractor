@@ -56,6 +56,19 @@ docker run --rm --network none -v "$PWD/clips:/clips:ro" dfdc-native benchmark.p
 
 The benchmark alternates engine order and uses fresh output directories every round. It times extraction including PNG writes, then checks the relative paths and every decoded pixel outside the timed section. Any mismatch fails the run.
 
+### Local comparison
+
+With OpenCV 4.6.0 in Docker Desktop, both engines produced **identical pixels in all 320 frame comparisons**. Each round sampled the same eight labelled videos, with ten PNGs per clip and two workers.
+
+| Backend | Round 1 | Round 2 | Round 3 | Round 4 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Python | 5.57 s | 4.96 s | 3.90 s | 4.32 s | 4.64 s |
+| C++17 | 5.20 s | 4.49 s | 4.34 s | 4.28 s | 4.42 s |
+
+The timing ranges overlap. Both engines use OpenCV for decoding and encoding, and disk caching affects repeated reads. Choose Python for the simplest installation. Benchmark your own footage before choosing C++ for speed.
+
+### Save extracted frames
+
 To keep the output, mount a directory writable by the container user (UID 10001).
 
 ~~~sh
