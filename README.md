@@ -18,3 +18,7 @@ python frameFilter.py clips frames --stride 10 --workers 4
 Place MP4 files and `metadata.json` in `clips/`. A minimal entry is `{"a.mp4":{"label":"REAL"}}`. The first 3,000 videos in filename order are considered. Sampling starts at frame zero and stops after ten images per clip. A 24-frame test clip produces frames 0, 10 and 20.
 
 Each completed folder has a manifest. Rerunning skips intact samples and regenerates missing images. Run the synthetic tests in Docker with `docker build -t frames . && docker run --rm frames`.
+
+## License
+
+[MIT](LICENSE) for the author’s original contributions only. This permission applies only to original material owned by Vagif Ismayilov. It does not cover other contributors' work, third-party code, competition frameworks, datasets, models, artwork or external services. Their respective terms continue to apply.
