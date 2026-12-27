@@ -3,3 +3,5 @@
 !*.py
 !scripts/
 !research/
+!frameFilter.cpp
+!build-native.sh

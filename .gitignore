@@ -8,3 +8,11 @@ node_modules/
 *.mp4
 *.pem
 *.key
+*.so
+*.pyd
+*.npz
+*.png
+metadata.json
+model.json
+clips/
+frames/
